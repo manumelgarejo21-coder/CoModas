@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CÓMODAS | Control de ventas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section id="login" class="login-screen">
+    <div class="login-card">
+      <h1>CÓMODAS</h1>
+      <p>Control privado de productos y ventas</p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN de acceso" />
+      <button onclick="login()">Entrar</button>
+      <small>PIN inicial: <b>1234</b>. Puedes cambiarlo desde Configuración.</small>
+    </div>
+  </section>
+
+  <main id="app" class="hidden">
+    <header class="topbar">
+      <div>
+        <h1>CÓMODAS</h1>
+        <p>Panel simple para controlar tus ventas</p>
+      </div>
+      <button class="outline" onclick="logout()">Salir</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" onclick="showTab('resumen', this)">Resumen</button>
+      <button class="tab" onclick="showTab('productos', this)">Productos</button>
+      <button class="tab" onclick="showTab('ventas', this)">Ventas</button>
+      <button class="tab" onclick="showTab('config', this)">Configuración</button>
+    </nav>
+
+    <section id="resumen" class="panel active-panel">
+      <div class="cards">
+        <article class="stat-card">
+          <span>Total vendido</span>
+          <strong id="totalVendido">Gs. 0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Ganancia estimada</span>
+          <strong id="ganancia">Gs. 0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Productos cargados</span>
+          <strong id="totalProductos">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Ventas registradas</span>
+          <strong id="totalVentas">0</strong>
+        </article>
+      </div>
+
+      <div class="box">
+        <h2>Últimas ventas</h2>
+        <div id="ultimasVentas" class="list empty">Todavía no hay ventas registradas.</div>
+      </div>
+    </section>
+
+    <section id="productos" class="panel">
+      <div class="grid-2">
+        <form id="productForm" class="box" onsubmit="guardarProducto(event)">
+          <h2>Agregar producto</h2>
+          <label>Foto del producto</label>
+          <input id="foto" type="file" accept="image/*" />
+
+          <label>Nombre</label>
+          <input id="nombre" type="text" placeholder="Ej: Cómoda beige 4 cajones" required />
+
+          <label>Categoría</label>
+          <input id="categoria" type="text" placeholder="Ej: Cómodas, mesas, placares" />
+
+          <label>Precio de venta</label>
+          <input id="precio" type="number" min="0" placeholder="Ej: 250000" required />
+
+          <label>Costo</label>
+          <input id="costo" type="number" min="0" placeholder="Ej: 180000" />
+
+          <label>Stock</label>
+          <input id="stock" type="number" min="0" placeholder="Ej: 3" required />
+
+          <label>Descripción corta</label>
+          <textarea id="descripcion" rows="3" placeholder="Medidas, color, material..."></textarea>
+
+          <button type="submit">Guardar producto</button>
+        </form>
+
+        <div class="box">
+          <div class="row-between">
+            <h2>Mis productos</h2>
+            <input id="buscarProducto" class="search" type="search" placeholder="Buscar..." oninput="renderProductos()" />
+          </div>
+          <div id="productosLista" class="product-grid empty">Todavía no cargaste productos.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ventas" class="panel">
+      <div class="grid-2">
+        <form id="saleForm" class="box" onsubmit="registrarVenta(event)">
+          <h2>Registrar venta</h2>
+          <label>Producto</label>
+          <select id="productoVenta" required></select>
+
+          <label>Cantidad</label>
+          <input id="cantidadVenta" type="number" min="1" value="1" required />
+
+          <label>Cliente</label>
+          <input id="clienteVenta" type="text" placeholder="Nombre del cliente" />
+
+          <label>Forma de pago</label>
+          <select id="pagoVenta">
+            <option>Efectivo</option>
+            <option>Transferencia</option>
+            <option>Tarjeta</option>
+            <option>Seña</option>
+          </select>
+
+          <label>Nota</label>
+          <textarea id="notaVenta" rows="3" placeholder="Entrega, dirección, pendiente..."></textarea>
+
+          <button type="submit">Guardar venta</button>
+        </form>
+
+        <div class="box">
+          <div class="row-between">
+            <h2>Historial de ventas</h2>
+            <button class="outline small" onclick="borrarVentas()">Borrar ventas</button>
+          </div>
+          <div id="ventasLista" class="list empty">Todavía no hay ventas registradas.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="config" class="panel">
+      <div class="grid-2">
+        <div class="box">
+          <h2>Seguridad</h2>
+          <label>Cambiar PIN</label>
+          <input id="nuevoPin" type="password" inputmode="numeric" placeholder="Nuevo PIN" />
+          <button onclick="cambiarPin()">Cambiar PIN</button>
+          <p class="note">Este PIN es básico. Sirve para uso personal, pero no reemplaza un sistema profesional con usuario y contraseña.</p>
+        </div>
+
+        <div class="box">
+          <h2>Respaldo</h2>
+          <p>Guarda una copia de tus productos y ventas para no perder tus datos.</p>
+          <button onclick="exportarDatos()">Exportar datos</button>
+
+          <label class="import-label">Importar respaldo</label>
+          <input id="importFile" type="file" accept="application/json" onchange="importarDatos(event)" />
+          <button class="danger" onclick="borrarTodo()">Borrar todo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
